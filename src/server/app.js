@@ -14,6 +14,9 @@ export function createApp() {
   const app = express();
   app.disable('x-powered-by');
 
+  // Render sits in front of the app: take the visitor's address from its header
+  if (process.env.RENDER) app.set('trust proxy', 1);
+
   app.use((req, res, next) => {
     // no-referrer keeps share tokens from leaking to other sites
     res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' });
@@ -24,6 +27,9 @@ export function createApp() {
     req.body ||= {};
     next();
   });
+
+  // Called every few minutes by an outside service so Render does not put the app to sleep
+  app.get('/api/health', (req, res) => res.json({ ok: true }));
 
   app.use('/api/auth', authRoutes);
   app.use('/api/files', fileRoutes);

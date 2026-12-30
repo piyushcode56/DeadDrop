@@ -8,6 +8,10 @@ const config = {
   user: process.env.MYSQL_USER || 'root',
   password: process.env.MYSQL_PASSWORD || '',
 };
+// Cloud databases such as TiDB only accept encrypted connections; a local MySQL usually has none
+if (process.env.MYSQL_SSL === 'true' || config.host.endsWith('.tidbcloud.com')) {
+  config.ssl = { minVersion: 'TLSv1.2', rejectUnauthorized: true };
+}
 const database = process.env.MYSQL_DATABASE || 'deaddrop';
 
 // All dates are stored and read as UTC
